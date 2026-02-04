@@ -13,6 +13,7 @@ This page provides a comprehensive reference for all Mess Benchmark CLI options 
 | **Pause Control** | `--pause=<values>`                                         |
 | **Measurement**   | `--repetitions=<N>`, `--likwid`, `--extra-perf=<counters>` |
 | **Output**        | `--verbose=<0-3>`                                          |
+| **Advanced**      | `--persistent-trafficgen`                                  |
 
 ---
 
@@ -278,6 +279,31 @@ For troubleshooting, always use `--verbose=3`:
 ```bash
 ./build/bin/mess --profile --verbose=3 2>&1 | tee debug.log
 ```
+
+---
+
+## Advanced Options
+
+These options are for expert tuning. Use with caution.
+
+### `--persistent-trafficgen`
+
+Keep the traffic generator processes alive across repetitions for the same ratio and pause value. This increases measurement speed by avoiding process spawn/teardown overhead.
+
+```bash
+# Faster runs with persistent traffic generator
+./build/bin/mess --persistent-trafficgen --profile
+```
+
+**Default behavior (without this flag):** The traffic generator is killed and respawned between each repetition to ensure statistically independent experiments.
+
+**With this flag:** The traffic generator stays alive when measuring multiple repetitions of the same (ratio, pause) point. It is only killed when moving to a different configuration.
+
+Use cases:
+- Quick iterative testing where speed matters more than strict independence
+- Systems where process spawning has high overhead
+
+**Trade-off:** Measurements within the same point may have subtle correlations since the traffic generator maintains its internal state across repetitions.
 
 ---
 

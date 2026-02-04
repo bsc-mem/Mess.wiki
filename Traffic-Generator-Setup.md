@@ -42,12 +42,6 @@ The `KernelConfigMultiSeq` struct in `include/kernel_types.h` controls the Multi
 - **Purpose**: Allows the user to customize the ISA the kernel is compiled for
 - **Details**: Can be set to match the target architecture (AVX, AVX-512, SVE, NEON, etc.). See [ISA Mode Selection](#isa-mode-selection) below for available options.
 
-### enable_prefetch
-
-- **Default**: `true`
-- **Purpose**: Controls prefetch directives in generated assembly
-- **Details**: Currently unused. The idea is that this will disable prefetching through directives and flags in the assembly code, not at the system level due to lack of permissions.
-
 ### enable_interleaving
 
 - **Default**: `true`
