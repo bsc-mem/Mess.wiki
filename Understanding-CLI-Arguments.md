@@ -1,0 +1,353 @@
+This page provides a comprehensive reference for all Mess Benchmark CLI options and flags.
+
+---
+
+## Quick Reference
+
+| Category          | Key Options                                                |
+| ----------------- | ---------------------------------------------------------- |
+| **Information**   | `--help`, `--version`, `--dry-run`                         |
+| **Profiling**     | `--profile`, `--folder=<path>`                             |
+| **Core Binding**  | `--total-cores=<N>`, `--cores=<list>`, `--bind=<nodes>`    |
+| **Ratio Control** | `--ratio=<0-100>`                                          |
+| **Pause Control** | `--pause=<values>`                                         |
+| **Measurement**   | `--repetitions=<N>`, `--likwid`, `--extra-perf=<counters>` |
+| **Output**        | `--verbose=<0-3>`                                          |
+
+---
+
+## Information Options
+
+### `--help`, `-h`
+
+Display usage information and all available options.
+
+```bash
+./build/bin/mess --help
+```
+
+### `--version`, `-v`
+
+Display version information including build configuration.
+
+```bash
+./build/bin/mess --version
+```
+
+### `--dry-run`
+
+Preview configuration without running measurements. Shows:
+
+- Detected architecture and ISA
+- CPU topology and NUMA configuration
+- Selected performance counter backend
+- Planned measurement configurations
+
+```bash
+./build/bin/mess --dry-run
+./build/bin/mess --dry-run --verbose=2  # More detail
+```
+
+---
+
+## Profiling and Output Options
+
+### `--profile`
+
+Enable profiling output. Results are saved to CSV files in the output directory.
+
+```bash
+./build/bin/mess --profile
+```
+
+Without `--profile`, Mess runs but does not save measurement data.
+
+### `--folder=<path>`
+
+Specify output directory for measurement results. Default: `measuring/`
+
+```bash
+./build/bin/mess --profile --folder=my_results
+./build/bin/mess --profile --folder=numa0_test
+```
+
+Multiple runs with different `--folder` values allow easy organization and comparison:
+
+```bash
+./build/bin/mess --profile --folder=baseline
+./build/bin/mess --profile --folder=after_tuning
+```
+
+---
+
+## Core and NUMA Binding
+
+### `--total-cores=<N>`
+
+Set total number of traffic generator cores to use. Cores are selected automatically from available CPUs.
+
+```bash
+./build/bin/mess --total-cores=8 --profile
+./build/bin/mess --total-cores=4 --profile  # Fewer cores = less bandwidth saturation
+```
+
+### `--cores=<list>`
+
+Explicitly specify which cores to use for traffic generation. Accepts:
+
+- Single core: `--cores=0`
+- Range: `--cores=0-7`
+- List: `--cores=0,2,4,6`
+- Mixed: `--cores=0-3,8-11`
+
+```bash
+# Use only cores 0-7
+./build/bin/mess --cores=0-7 --profile
+
+# Use even-numbered cores (avoid hyperthreads)
+./build/bin/mess --cores=0,2,4,6,8,10,12,14 --profile
+
+# First socket only (example topology)
+./build/bin/mess --cores=0-15 --profile
+```
+
+### `--bind=<nodes>`
+
+Bind memory allocation to specific NUMA nodes. Accepts:
+
+- Single node: `--bind=0`
+- Multiple nodes: `--bind=0,1`
+
+```bash
+# Check NUMA topology first
+numactl -H
+
+# Local memory access (cores and memory on same node)
+./build/bin/mess --cores=0-7 --bind=0 --profile
+
+# Remote memory access (cross-NUMA)
+./build/bin/mess --cores=0-7 --bind=1 --profile
+
+# Interleaved across nodes
+./build/bin/mess --bind=0,1 --profile
+```
+
+---
+
+## Ratio Control
+
+### `--ratio=<value>`
+
+Set the load/store ratio (percentage of load operations). Accepts a single value or comma-separated list:
+
+| Value | Meaning                             |
+| ----- | ----------------------------------- |
+| `100` | 100% loads, 0% stores (pure reads)  |
+| `75`  | 75% loads, 25% stores               |
+| `50`  | 50% loads, 50% stores (balanced)    |
+| `25`  | 25% loads, 75% stores               |
+| `0`   | 0% loads, 100% stores (pure writes) |
+
+```bash
+# Pure read workload
+./build/bin/mess --ratio=100 --profile
+
+# Balanced read/write
+./build/bin/mess --ratio=50 --profile
+
+# Pure write workload
+./build/bin/mess --ratio=0 --profile
+
+# Multiple ratios in one run
+./build/bin/mess --ratio=100,75,50,25,0 --profile
+```
+
+By default, Mess sweeps through multiple ratios. Use `--ratio` to focus on a specific mix or set of mixes.
+
+---
+
+## Pause Control
+
+### `--pause=<values>`
+
+Override [[Adaptive Pause Discovery]] with explicit pause values. The pause parameter controls bandwidth saturation by inserting NOP instruction bubbles between memory operations:
+
+- `pause=0` - Maximum bandwidth (no NOPs between operations)
+- Higher values - Reduced bandwidth (more NOPs = more idle time)
+
+Accepts:
+
+- Single value: `--pause=100`
+- Comma-separated list: `--pause=0,100,1000,10000`
+
+```bash
+# Single point at maximum bandwidth
+./build/bin/mess --ratio=100 --pause=0 --profile
+
+# Logarithmic spacing for full bandwidth-latency curve
+./build/bin/mess --pause=0,10,100,1000,10000,100000 --profile
+
+# Dense sampling around region of interest
+./build/bin/mess --pause=0,10,20,30,40,50,60,70,80,90,100 --profile
+
+# Sparse sampling for quick overview
+./build/bin/mess --pause=0,500,5000,50000 --profile
+```
+
+This is particularly useful for [[Iterative Debugging]] - start with sparse pause values, then add more points in regions of interest.
+
+---
+
+## Measurement Options
+
+### `--repetitions=<N>`
+
+Number of repetitions for each measurement point. More repetitions reduce variance but increase runtime.
+
+| Value  | Effect                         |
+| ------ | ------------------------------ |
+| `1`    | Fastest, highest variance      |
+| `3`    | Default, good balance          |
+| `5-10` | High stability, longer runtime |
+
+```bash
+./build/bin/mess --repetitions=1 --profile   # Quick
+./build/bin/mess --repetitions=5 --profile   # Stable
+./build/bin/mess --repetitions=10 --profile  # Very stable
+```
+
+### `--likwid`
+
+Force LIKWID as the performance counter backend instead of perf. Required for some systems, particularly those with High Bandwidth Memory (HBM).
+
+**Why LIKWID for HBM?** The versions of perf we have tested do not correctly map the CAS_COUNT events we use to the HBM registers. Instead, they map them to the MBOX counters, which report 0 when using HBM. LIKWID correctly accesses the HBM counters. We expect this to be fixed in future perf versions.
+
+```bash
+# Check if LIKWID detection works
+./build/bin/mess --likwid --dry-run
+
+# Run with LIKWID
+./build/bin/mess --likwid --profile
+```
+
+### `--extra-perf=<counters>`
+
+Add extra performance counters to measurements. Counters are recorded alongside bandwidth/latency data.
+
+```bash
+# Add instruction and cycle counts
+./build/bin/mess --extra-perf=instructions,cycles --profile
+
+# Add cache statistics
+./build/bin/mess --extra-perf=cache-misses,cache-references --profile
+
+# Multiple counters
+./build/bin/mess --extra-perf=instructions,cycles,cache-misses --profile
+```
+
+Available counters depend on your system. Check with:
+
+```bash
+perf list
+```
+
+---
+
+## Output and Debugging
+
+### `--verbose=<level>`
+
+Control output verbosity:
+
+| Level | Output                                            |
+| ----- | ------------------------------------------------- |
+| `0`   | Minimal (errors only)                             |
+| `1`   | Progress bar, ETA, summary (default)              |
+| `2`   | Configuration details, execution steps            |
+| `3`   | Raw measurements, subprocess commands, debug data |
+
+```bash
+./build/bin/mess --profile --verbose=0  # Silent
+./build/bin/mess --profile --verbose=1  # Progress (default)
+./build/bin/mess --profile --verbose=2  # Detailed
+./build/bin/mess --profile --verbose=3  # Debug
+```
+
+For troubleshooting, always use `--verbose=3`:
+
+```bash
+./build/bin/mess --profile --verbose=3 2>&1 | tee debug.log
+```
+
+---
+
+## Common Workflows
+
+### Quick System Validation
+
+```bash
+# Verify detection
+./build/bin/mess --dry-run --verbose=2
+
+# Fast test run
+./build/bin/mess --ratio=100 --profile
+```
+
+### NUMA Comparison
+
+```bash
+# Profile each NUMA node separately
+./build/bin/mess --bind=0 --profile --folder=numa0
+./build/bin/mess --bind=1 --profile --folder=numa1
+
+# Cross-NUMA (remote memory)
+./build/bin/mess --cores=0-7 --bind=1 --profile --folder=cross_numa
+```
+
+### Core Scaling Study
+
+```bash
+for cores in 2 4 8 16; do
+    ./build/bin/mess --total-cores=$cores --profile --folder=cores_$cores
+done
+```
+
+### Read/Write Comparison
+
+```bash
+./build/bin/mess --ratio=100 --profile --folder=reads_only
+./build/bin/mess --ratio=0 --profile --folder=writes_only
+./build/bin/mess --ratio=50 --profile --folder=balanced
+```
+
+### Production Run
+
+```bash
+# Full resolution, high stability
+./build/bin/mess --repetitions=5 --profile
+```
+
+---
+
+## Environment Recommendations
+
+For consistent measurements:
+
+```bash
+# Disable frequency scaling
+sudo cpupower frequency-set -g performance
+
+# Check current governor
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+
+# Reduce perf paranoid level
+echo 0 | sudo tee /proc/sys/kernel/perf_event_paranoid
+```
+
+---
+
+## See Also
+
+- [[Iterative Debugging|Iterative-Debugging]] - Incremental refinement workflow
+- [[Mess Benchmark|Mess-Benchmark]] - Benchmark methodology overview
+- [[Understand output|Understand-Output]] - Output file formats
