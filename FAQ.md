@@ -22,7 +22,7 @@
 
 6. Can I use LIKWID instead of perf?
 
-   > Yes! You can force the use of LIKWID by adding the `--likwid` flag. Make sure `likwid-perfctr` is installed and in your PATH.
+   > Yes! You can force the use of LIKWID by adding the `--measurer=likwid` flag. Make sure `likwid-perfctr` is installed and in your PATH.
    >
    > **HBM Systems**: On systems with High Bandwidth Memory, the versions of perf we have tested do not correctly map the CAS_COUNT events we use to the HBM registers. Instead, they map them to the MBOX counters, which report 0 when using HBM. LIKWID correctly accesses the HBM counters, which is why it is recommended for these systems. We expect this to be fixed in future perf versions.
 

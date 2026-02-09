@@ -73,7 +73,7 @@ Mess uses a **plugin-based architecture system**. To add a new system, you need 
 | ------------------------------ | ---------------------------------------------- |
 | **Architecture**               | Main entry point and factory class             |
 | **KernelAssembler**            | Handles assembly code generation               |
-| **PerformanceCounterStrategy** | Handles hardware performance counter discovery |
+| **BandwidthCounterStrategy**   | Handles hardware performance counter discovery |
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -87,10 +87,11 @@ Mess uses a **plugin-based architecture system**. To add a new system, you need 
 │  │  - createCounterStrategy(CPUCapabilities)            │    │
 │  │  - getSupportedISAs()                                │    │
 │  │  - selectBestISA(CPUCapabilities)                    │    │
+│  │  - getUpiScalingFactor(CPUCapabilities)              │    │
 │  └──────────────────────────────────────────────────────┘    │
 │              ↓                              ↓                │
 │  ┌──────────────────────┐    ┌────────────────────────────┐  │
-│  │   KernelAssembler    │    │ PerformanceCounterStrategy │  │
+│  │   KernelAssembler    │    │ BandwidthCounterStrategy │  │
 │  │  - generateLoad()    │    │  - detectCasCounters()     │  │
 │  │  - generateStore()   │    │  - getTlbMissCounters()    │  │
 │  │  - generateNop()     │    │                            │  │
@@ -119,14 +120,14 @@ public:
 
     std::unique_ptr<KernelAssembler> createAssembler(
         const KernelConfig& config) const override;
-    std::unique_ptr<PerformanceCounterStrategy> createCounterStrategy(
+    std::unique_ptr<BandwidthCounterStrategy> createCounterStrategy(
         const CPUCapabilities& caps) const override;
 
     std::vector<std::shared_ptr<ISA>> getSupportedISAs() const override;
     std::shared_ptr<ISA> selectBestISA(
         const CPUCapabilities& caps) const override;
 
-    std::string generateNopFile() const override;
+    double getUpiScalingFactor(const CPUCapabilities& caps) const override;
 };
 ```
 
@@ -158,6 +159,7 @@ Implement your architecture classes in `src/arch/<arch_name>/`.
 | **Assembler** | Must generate valid assembly for the target architecture. Use the provided `config` to handle unrolling and register usage. |
 | **Counters**  | Implement `detectCasCounters` and `getTlbMissCounters` to map abstract events to hardware-specific raw event codes.         |
 | **ISA**       | Define supported ISAs (e.g., AVX, NEON) and their vector widths.                                                            |
+| **Scaling**   | Implement `getUpiScalingFactor` to convert interconnect units to cache-line-equivalent traffic (usually 1.0 for local memory). |
 
 ### Step 3: Register the Architecture
 

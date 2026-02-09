@@ -42,6 +42,7 @@ The `KernelConfigMultiSeq` struct in `include/kernel_types.h` controls the Multi
 - **Purpose**: Allows the user to customize the ISA the kernel is compiled for
 - **Details**: Can be set to match the target architecture (AVX, AVX-512, SVE, NEON, etc.). See [ISA Mode Selection](#isa-mode-selection) below for available options.
 
+
 ### enable_interleaving
 
 - **Default**: `true`

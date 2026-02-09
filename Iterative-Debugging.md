@@ -221,17 +221,17 @@ Test a single point at maximum verbosity:
 
 ### Step 5: Add Extra Performance Context (Optional)
 
-Use `--extra-perf` to capture additional performance counters during your debug runs. This provides valuable context for understanding system behavior:
+Use `--add-counters` to capture additional performance counters during your debug runs. This provides valuable context for understanding system behavior:
 
 ```bash
 # Monitor cache behavior while debugging
-./build/bin/mess --profile --extra-perf=cache-misses,cache-references
+./build/bin/mess --profile --add-counters=cache-misses,cache-references
 
 # Track instructions and cycles
-./build/bin/mess --profile --extra-perf=instructions,cycles
+./build/bin/mess --profile --add-counters=instructions,cycles
 
 # Combine with targeted pause values
-./build/bin/mess --ratio=100 --pause=0,100,1000 --extra-perf=cycles,instructions,cache-misses --profile
+./build/bin/mess --ratio=100 --pause=0,100,1000 --add-counters=cycles,instructions,cache-misses --profile
 ```
 
 These counters are recorded alongside bandwidth/latency data in the output files, helping you correlate memory performance with CPU activity. Check available counters with `perf list`.

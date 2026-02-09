@@ -4,16 +4,16 @@ This page provides a comprehensive reference for all Mess Benchmark CLI options 
 
 ## Quick Reference
 
-| Category          | Key Options                                                |
-| ----------------- | ---------------------------------------------------------- |
-| **Information**   | `--help`, `--version`, `--dry-run`                         |
-| **Profiling**     | `--profile`, `--folder=<path>`                             |
-| **Core Binding**  | `--total-cores=<N>`, `--cores=<list>`, `--bind=<nodes>`    |
-| **Ratio Control** | `--ratio=<0-100>`                                          |
-| **Pause Control** | `--pause=<values>`                                         |
-| **Measurement**   | `--repetitions=<N>`, `--likwid`, `--extra-perf=<counters>` |
-| **Output**        | `--verbose=<0-3>`                                          |
-| **Advanced**      | `--persistent-trafficgen`                                  |
+| Category          | Key Options                                                    |
+| ----------------- | -------------------------------------------------------------- |
+| **Information**   | `--help`, `--version`, `--dry-run`                             |
+| **Profiling**     | `--profile`, `--folder=<path>`                                 |
+| **Core Binding**  | `--total-cores=<N>`, `--cores=<list>`, `--bind=<nodes>`        |
+| **Ratio Control** | `--ratio=<0-100>`                                              |
+| **Pause Control** | `--pause=<values>`                                             |
+| **Measurement**   | `--repetitions=<N>`, `--measurer=<type>`, `--add-counters=<list>` |
+| **Output**        | `--verbose=<0-3>`                                              |
+| **Advanced**      | `--persistent-trafficgen`                                      |
 
 ---
 
@@ -61,7 +61,7 @@ Enable profiling output. Results are saved to CSV files in the output directory.
 ./build/bin/mess --profile
 ```
 
-Without `--profile`, Mess runs but does not save measurement data.
+**Without `--profile`, Mess runs but does not save measurement data.**
 
 ### `--folder=<path>`
 
@@ -171,7 +171,7 @@ By default, Mess sweeps through multiple ratios. Use `--ratio` to focus on a spe
 
 ### `--pause=<values>`
 
-Override [[Adaptive Pause Discovery]] with explicit pause values. The pause parameter controls bandwidth saturation by inserting NOP instruction bubbles between memory operations:
+The pause parameter controls bandwidth saturation by inserting NOP instruction bubbles between memory operations:
 
 - `pause=0` - Maximum bandwidth (no NOPs between operations)
 - Higher values - Reduced bandwidth (more NOPs = more idle time)
@@ -195,7 +195,7 @@ Accepts:
 ./build/bin/mess --pause=0,500,5000,50000 --profile
 ```
 
-This is particularly useful for [[Iterative Debugging]] - start with sparse pause values, then add more points in regions of interest.
+This is particularly useful for [Iterative Debugging](Iterative-Debugging) - start with sparse pause values, then add more points in regions of interest.
 
 ---
 
@@ -217,33 +217,52 @@ Number of repetitions for each measurement point. More repetitions reduce varian
 ./build/bin/mess --repetitions=10 --profile  # Very stable
 ```
 
-### `--likwid`
+### `--measurer=<type>`
 
-Force LIKWID as the performance counter backend instead of perf. Required for some systems, particularly those with High Bandwidth Memory (HBM).
+Select the performance counter backend for bandwidth measurement. Mess automatically detects available tools, but you can explicitly choose:
 
-**Why LIKWID for HBM?** The versions of perf we have tested do not correctly map the CAS_COUNT events we use to the HBM registers. Instead, they map them to the MBOX counters, which report 0 when using HBM. LIKWID correctly accesses the HBM counters. We expect this to be fixed in future perf versions.
+| Type    | Description                                           | Best For                          |
+|---------|-------------------------------------------------------|-----------------------------------|
+| `auto`  | Automatically select best available tool (default)  | General use                       |
+| `perf`  | Linux perf (low overhead, standard counters)          | DDR systems, general profiling    |
+| `likwid`| LIKWID (better HBM support)                           | HBM systems (required for HBM)    |
+| `pcm`   | Intel PCM (CXL and Intel-specific features)         | CXL memory, Intel systems         |
+
+**Why explicit selection?**
+- `perf`: Low overhead, works on most systems with standard DDR memory
+- `likwid`: Required for HBM systems where perf maps CAS_COUNT to wrong counters (MBOX instead of HBM registers)
+- `pcm`: Required for CXL memory systems
 
 ```bash
-# Check if LIKWID detection works
-./build/bin/mess --likwid --dry-run
+# Auto-detect (default behavior)
+./build/bin/mess --profile
 
-# Run with LIKWID
-./build/bin/mess --likwid --profile
+# Force LIKWID for HBM systems
+./build/bin/mess --measurer=likwid --profile
+
+# Use perf explicitly
+./build/bin/mess --measurer=perf --profile
+
+# Check which tool will be used
+./build/bin/mess --measurer=likwid --dry-run
 ```
 
-### `--extra-perf=<counters>`
+**Migration from old syntax:**
+- `--likwid` is deprecated. Use `--measurer=likwid` instead.
 
-Add extra performance counters to measurements. Counters are recorded alongside bandwidth/latency data.
+### `--add-counters=<counters>`
+
+Add extra performance counters to bandwidth measurements. These counters are recorded alongside bandwidth/latency data and can be used for deeper performance analysis.
 
 ```bash
 # Add instruction and cycle counts
-./build/bin/mess --extra-perf=instructions,cycles --profile
+./build/bin/mess --add-counters=cycles,instructions --profile
 
 # Add cache statistics
-./build/bin/mess --extra-perf=cache-misses,cache-references --profile
+./build/bin/mess --add-counters=cache-misses,cache-references --profile
 
 # Multiple counters
-./build/bin/mess --extra-perf=instructions,cycles,cache-misses --profile
+./build/bin/mess --add-counters=instructions,cycles,cache-misses --profile
 ```
 
 Available counters depend on your system. Check with:
@@ -251,6 +270,9 @@ Available counters depend on your system. Check with:
 ```bash
 perf list
 ```
+
+**Migration from old syntax:**
+- `--extra-perf` is deprecated. Use `--add-counters` instead.
 
 ---
 
@@ -265,16 +287,18 @@ Control output verbosity:
 | `0`   | Minimal (errors only)                             |
 | `1`   | Progress bar, ETA, summary (default)              |
 | `2`   | Configuration details, execution steps            |
-| `3`   | Raw measurements, subprocess commands, debug data |
+| `3`   | Raw measurements, subprocess commands, debug data   |
+| `4`   | Extra counter detail when profiling               |
 
 ```bash
 ./build/bin/mess --profile --verbose=0  # Silent
 ./build/bin/mess --profile --verbose=1  # Progress (default)
 ./build/bin/mess --profile --verbose=2  # Detailed
 ./build/bin/mess --profile --verbose=3  # Debug
+./build/bin/mess --profile --verbose=4  # Extra counter detail
 ```
 
-For troubleshooting, always use `--verbose=3`:
+For troubleshooting, our recomendation is to always use `--verbose=3`:
 
 ```bash
 ./build/bin/mess --profile --verbose=3 2>&1 | tee debug.log

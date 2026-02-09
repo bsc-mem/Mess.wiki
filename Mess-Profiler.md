@@ -6,7 +6,7 @@
 
 ## Why Mess Profiler?
 
-Measuring memory bandwidth with `perf` or `likwid` typically requires:
+Measuring memory bandwidth with `perf`, `likwid` or others typically requires:
 
 1. **Identifying the correct counters** for your specific CPU (e.g., `uncore_imc_0/cas_count_read/`)
 2. **Trial and error** to find working counter names across different vendors and generations
