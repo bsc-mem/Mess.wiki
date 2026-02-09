@@ -11,7 +11,7 @@ Mess automatically detects and supports the following architectures:
 | **x86-64 CPUs** | Supported | AVX2, AVX-512 | Intel and AMD processors                   |
 | **ARM CPUs**    | Supported | NEON, SVE     | Includes Neoverse, Graviton, Apple Silicon |
 | **Power CPUs**  | Supported | VSX           | Power8 and newer                           |
-| **RISC-V CPUs** | Supported | RVV 1.0       | Vector extension required                  |
+| **RISC-V CPUs** | WIP | RVV 1.0       | Assembly generation, latency measurement and counter detection supported; bandwidth measurement pending (requires approximation via alternative counters) |
 | **GPUs**        | Pending   | -             | Under active development                   |
 
 > **Note:** Adding a new system should not be necessary in most cases, since Mess 2.0 automatically detects every configuration. From time to time, we encounter exotic systems that weren't accounted for. In that case, use this guide.
@@ -54,10 +54,17 @@ To see what was detected:
 - **VSX**: Required (Power8+)
 - Endianness: Little-endian supported
 
-### RISC-V
+### RISC-V (WIP)
 
-- **RVV 1.0**: Required for vector operations
-- Vector length (VLEN) detected at runtime
+RISC-V support is a work in progress. The following features are available:
+
+- **Assembly generation**: RVV 1.0 and RVV 0.7 vector kernels
+- **Latency measurement**: Pointer chase based latency via perf
+- **Counter detection**: SiFive-specific counter strategy
+
+**Not yet available:**
+
+- **Bandwidth measurement**: RISC-V platforms we've tested (e.g., SiFive) do not expose uncore memory controller counters (CAS counters) via perf. Bandwidth measurement requires approximation using alternative counter sets (e.g., L1/L2 cache events), which is not yet implemented. This was available in Mess 1.0 via raw perf events and self-timed stream output.
 
 ---
 
@@ -91,7 +98,7 @@ Mess uses a **plugin-based architecture system**. To add a new system, you need 
 │  └──────────────────────────────────────────────────────┘    │
 │              ↓                              ↓                │
 │  ┌──────────────────────┐    ┌────────────────────────────┐  │
-│  │   KernelAssembler    │    │ BandwidthCounterStrategy │  │
+│  │   KernelAssembler    │    │ BandwidthCounterStrategy   │  │
 │  │  - generateLoad()    │    │  - detectCasCounters()     │  │
 │  │  - generateStore()   │    │  - getTlbMissCounters()    │  │
 │  │  - generateNop()     │    │                            │  │
