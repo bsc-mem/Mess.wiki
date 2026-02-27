@@ -252,7 +252,7 @@ Select the performance counter backend for bandwidth measurement. Mess automatic
 
 ### `--add-counters=<counters>`
 
-Add extra performance counters to bandwidth measurements. These counters are recorded alongside bandwidth/latency data and can be used for deeper performance analysis.
+Add extra performance counters to bandwidth measurements. These counters are recorded alongside bandwidth/latency data and can be used for deeper performance analysis. These are automatically aggregated for all the working cores, providing a whole picture of system's performance metrics.
 
 ```bash
 # Add instruction and cycle counts
@@ -265,10 +265,22 @@ Add extra performance counters to bandwidth measurements. These counters are rec
 ./build/bin/mess --add-counters=instructions,cycles,cache-misses --profile
 ```
 
+Additional performance counters are measured using the selected tool (e.g., perf, likwid).
+
 Available counters depend on your system. Check with:
 
 ```bash
-perf list
+perf list 
+```
+Or if using likwid as measurer:
+```bash
+likwid-perfctr -e
+```
+> Note: When measuring with likwid, inputs of add-counters must be event names. Registers and counters will be automatically detected:
+
+```bash
+# Measure L3 Bandwidth
+./build/bin/mess --measurer=likwid --add-counters=L2_LINES_IN_ALL,L2_LINES_OUT_NON_SILENT
 ```
 
 **Migration from old syntax:**
