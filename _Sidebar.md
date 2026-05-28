@@ -19,6 +19,8 @@
 
 - [[Understanding CLI arguments|Understanding-CLI-Arguments]]
 - [[Iterative debugging|Iterative-Debugging]]
+- [[Adaptive pause discovery|Adaptive-Curve-Guided-Pause-Discovery]]
+- [[Instruction sampling|Instruction-Sampling]]
 
 ### Benchmark Internals
 
@@ -35,6 +37,4 @@
 
 ---
 
-<sub>
 [mess.bsc.es](https://mess.bsc.es) | [GitHub](https://github.com/bsc-mem/Mess-2.0)
-</sub>

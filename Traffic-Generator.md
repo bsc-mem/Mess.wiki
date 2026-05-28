@@ -43,6 +43,8 @@ pause=1000: [LOAD][STORE][NOP×1000]...           → Very low bandwidth
 
 By varying the pause value, Mess generates different points on the bandwidth-latency curve.
 
+In normal benchmark runs, Mess can choose these pause values automatically through [[Adaptive Curve-Guided Pause Discovery|Adaptive-Curve-Guided-Pause-Discovery]]. The traffic generator itself only receives the final pause value for a point and implements it as assembly-level throttling.
+
 ### Ratio Control
 
 The ratio parameter controls the mix of load vs store operations:
@@ -64,14 +66,39 @@ The Traffic Generator includes ISA-specific assembly kernels:
 | ------------ | ------- | ------------ | ----------------------------- |
 | **x86-64**   | AVX2    | 256-bit      | `vmovaps`, `vmovntps`         |
 | **x86-64**   | AVX-512 | 512-bit      | `vmovaps zmm`, `vmovntps zmm` |
-| **ARM**      | NEON    | 128-bit      | `ldp`, `stp`, `stnp`          |
-| **ARM**      | SVE     | Variable     | `ld1`, `st1`, `stnt1`         |
+| **ARM**      | NEON_NATIVE | 128-bit  | `ldr q`, `str q`             |
+| **ARM**      | NEON_PAIR   | 256-bit logical pair | `ldp q,q`, `stp q,q` |
+| **ARM**      | SVE         | Variable | `ld1d`, `st1d`, `stnt1d`     |
 | **Power**    | VSX     | 128-bit      | `lxvd2x`, `stxvd2x`           |
 | **RISC-V**   | RVV     | Variable     | `vle`, `vse`                  |
 
 The appropriate kernel is selected automatically at compile time.
 
 Again, to tune this please refer to [[Traffic generator setup|Traffic-Generator-Setup]].
+
+### ARM Notes
+
+On ARM, Mess distinguishes between ISA-native NEON traffic and paired-register NEON traffic:
+
+- **NEON_NATIVE** uses one 128-bit SIMD register per memory operation (`ldr q`, `str q`)
+- **NEON_PAIR** uses paired 128-bit SIMD registers per memory operation (`ldp q,q`, `stp q,q`)
+
+`AUTO` currently resolves to `NEON_PAIR` on ARM.
+
+For SVE, Mess supports:
+
+- `SVE`: use the current thread VL
+- `SVE_MAX`: request the maximum thread VL
+- `SVE128`, `SVE256`, `SVE512`: request fixed VLs for controlled comparisons
+
+The SVE assembly mnemonic family remains the same across those modes. The active thread VL is configured at benchmark runtime, and the generated kernel uses `ptrue p0.d` together with `ld1d`, `st1d`, and `stnt1d`.
+
+Mess also supports two ARM addressing styles:
+
+- **POST_INCREMENT**: use the current base pointer and then advance it
+- **INDEXED**: compute the effective address explicitly from base plus offset
+
+For SVE sequential post-increment, pointer motion is VL-aware via `addvl`.
 
 ---
 
@@ -126,14 +153,14 @@ The Traffic Generator can be run independently for custom testing:
 
 ## Kernel Generation
 
-The assembly kernels are generated at compile time based on `include/kernel_generator.h`. Key parameters:
+The assembly kernels are generated at compile time based on `include/Codegen.h` and `include/KernelTypes.h`. Key parameters:
 
 | Parameter                | Description                                 |
 | ------------------------ | ------------------------------------------- |
 | `ratio_granularity`      | Precision of load/store ratio (default: 2%) |
 | `ops_per_pause_block`    | Memory ops between pause insertions         |
 | `num_simd_registers`     | Registers to use (affects unrolling)        |
-| `use_nontemporal_stores` | Use streaming stores (default: true)        |
+| `use_nontemporal_stores` | Use streaming stores (default: false)       |
 
 See [[Traffic Generator Setup|Traffic-Generator-Setup]] for advanced configuration.
 
@@ -160,6 +187,7 @@ For customization beyond the default values, see [[Traffic generator setup|Traff
 ## See Also
 
 - [[Mess Benchmark|Mess-Benchmark]] - Full benchmark using Traffic Generator
+- [[Adaptive Curve-Guided Pause Discovery|Adaptive-Curve-Guided-Pause-Discovery]] - Automatic benchmark pause selection
 - [[Traffic generator setup|Traffic-Generator-Setup]] - Advanced kernel configuration
 - [[Temporal vs Non-Temporal stores|Temporal-vs-Non-Temporal-Stores]] - Store instruction types
 - [[Architecture Support|Architecture-Support]] - Platform-specific details

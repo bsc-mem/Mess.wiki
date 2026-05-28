@@ -56,7 +56,7 @@ Mess interfaces with hardware performance counters. Use the tool best suited for
 | **perf**        | Supported | **Recommended**. Low overhead.<br>`sudo apt install linux-tools-common linux-tools-$(uname -r)` |
 | **likwid**      | Supported | Good for HBM/Uncore counters.                                                                   |
 | **Intel PCM**   | WIP       | Intel Process Counter for CXL Monitor.                                                          |
-| **Intel VTune** | Planned   |                                                                                                 |
+| **Intel VTune** | Supported | Driverless alternative for explicit `--measurer=vtune` runs. Requires `vtune` in `PATH`.       |
 | **PAPI**        | Planned   |                                                                                                 |
 
 > If you would like support for other tools, please email: [mess@bsc.es](mailto:mess@bsc.es)

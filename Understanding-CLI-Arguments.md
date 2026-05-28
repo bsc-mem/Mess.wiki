@@ -10,8 +10,8 @@ This page provides a comprehensive reference for all Mess Benchmark CLI options 
 | **Profiling**     | `--profile`, `--folder=<path>`                                 |
 | **Core Binding**  | `--total-cores=<N>`, `--cores=<list>`, `--bind=<nodes>`        |
 | **Ratio Control** | `--ratio=<0-100>`                                              |
-| **Pause Control** | `--pause=<values>`                                             |
-| **Measurement**   | `--repetitions=<N>`, `--measurer=<type>`, `--add-counters=<list>` |
+| **Pause Control** | `--pause=<values>`, `--tier=<name>`, `--point-count=<N>`       |
+| **Measurement**   | `--repetitions=<N>`, `--measurer=<type>`, `--add-counters=<list>`, `--inst-lat` |
 | **Output**        | `--verbose=<0-3>`                                              |
 | **Advanced**      | `--persistent-trafficgen`                                      |
 
@@ -169,6 +169,8 @@ By default, Mess sweeps through multiple ratios. Use `--ratio` to focus on a spe
 
 ## Pause Control
 
+When `--pause` is omitted, Mess uses [[Adaptive Curve-Guided Pause Discovery|Adaptive-Curve-Guided-Pause-Discovery]] to select pause values automatically.
+
 ### `--pause=<values>`
 
 The pause parameter controls bandwidth saturation by inserting NOP instruction bubbles between memory operations:
@@ -195,7 +197,33 @@ Accepts:
 ./build/bin/mess --pause=0,500,5000,50000 --profile
 ```
 
-This is particularly useful for [Iterative Debugging](Iterative-Debugging) - start with sparse pause values, then add more points in regions of interest.
+Providing `--pause` disables adaptive pause discovery and measures exactly the listed points. This is particularly useful for [Iterative Debugging](Iterative-Debugging) - start with sparse pause values, then add more points in regions of interest.
+
+### `--tier=<lite|standard|detailed>`
+
+Select the adaptive pause discovery preset used when `--pause` is not provided:
+
+| Tier | Point budget | Notes |
+| --- | ---: | --- |
+| `lite` | 15 points per enabled mode | Fast exploratory runs; defaults to one repetition unless `--repetitions` is set |
+| `standard` | 50 points per enabled mode | Default |
+| `detailed` | 200 points per enabled mode | Higher-resolution curves |
+
+```bash
+./build/bin/mess --profile --tier=lite
+./build/bin/mess --profile --tier=standard
+./build/bin/mess --profile --tier=detailed
+```
+
+### `--point-count=<N>`
+
+Override the adaptive point budget with a custom value. This is useful when the built-in tiers are too small or too large for a specific machine or queue allocation.
+
+```bash
+./build/bin/mess --profile --ratio=100 --point-count=75
+```
+
+`--point-count` cannot be combined with `--tier` or `--pause`.
 
 ---
 
@@ -226,11 +254,13 @@ Select the performance counter backend for bandwidth measurement. Mess automatic
 | `auto`  | Automatically select best available tool (default)  | General use                       |
 | `perf`  | Linux perf (low overhead, standard counters)          | DDR systems, general profiling    |
 | `likwid`| LIKWID (better HBM support)                           | HBM systems (required for HBM)    |
+| `vtune` | Intel VTune (driverless uncore summary collection)    | Explicit VTune workflows          |
 | `pcm`   | Intel PCM (CXL and Intel-specific features)         | CXL memory, Intel systems         |
 
 **Why explicit selection?**
 - `perf`: Low overhead, works on most systems with standard DDR memory
 - `likwid`: Required for HBM systems where perf maps CAS_COUNT to wrong counters (MBOX instead of HBM registers)
+- `vtune`: Optional explicit backend when VTune is installed and visible in `PATH`; higher overhead than perf/likwid
 - `pcm`: Required for CXL memory systems
 
 ```bash
@@ -242,6 +272,9 @@ Select the performance counter backend for bandwidth measurement. Mess automatic
 
 # Use perf explicitly
 ./build/bin/mess --measurer=perf --profile
+
+# Use VTune explicitly
+./build/bin/mess --measurer=vtune --profile
 
 # Check which tool will be used
 ./build/bin/mess --measurer=likwid --dry-run
@@ -283,8 +316,32 @@ likwid-perfctr -e
 ./build/bin/mess --measurer=likwid --add-counters=L2_LINES_IN_ALL,L2_LINES_OUT_NON_SILENT
 ```
 
+Or if using VTune as measurer:
+```bash
+vtune -collect-with runsa -knob event-config=? -- /bin/true
+```
+
+> Note: When measuring with VTune, inputs of `--add-counters` must be VTune-visible event names.
+
 **Migration from old syntax:**
 - `--extra-perf` is deprecated. Use `--add-counters` instead.
+
+### `--inst-lat`
+
+Enable instruction-level latency sampling using hardware sampling mechanisms: PEBS on Intel and SPE on ARM. This captures latency samples from traffic generator load instructions instead of using a separate pointer-chase process.
+
+```bash
+# Enable instruction latency sampling
+./build/bin/mess --inst-lat --profile
+
+# Combine with adaptive pause discovery
+./build/bin/mess --inst-lat --ratio=100 --tier=standard --profile
+
+# Combine with a manual pause list
+./build/bin/mess --inst-lat --ratio=100 --pause=0,100,1000 --profile
+```
+
+See [[Instruction Sampling|Instruction-Sampling]] for backend requirements, filtering, and output details.
 
 ---
 

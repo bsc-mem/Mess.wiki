@@ -40,7 +40,7 @@ Mess 2.0 provides an integrated workflow for memory system characterization, fro
 
 **Start with the [[Mess benchmark|Mess-Benchmark]]** to characterize your memory system. The benchmark generates bandwidth-latency curves that reveal how your system behaves under varying load—from idle to fully saturated. These curves are immediately useful for comparing different systems, analyzing different read/write ratios, and understanding memory behavior across the full traffic intensity spectrum.
 
-**To overlay your applications** onto these curves, you need consistent performance counter measurements. The [[Mess profiler|Mess-Profiler]] automates this by detecting available counters and running profiling tools like `perf`, `likwid`, or others with the correct configuration—ensuring your application measurements align with the benchmark data.
+**To overlay your applications** onto these curves, you need consistent performance counter measurements. The [[Mess profiler|Mess-Profiler]] automates this by detecting available counters and running profiling tools like `perf`, `likwid`, `vtune`, or others with the correct configuration—ensuring your application measurements align with the benchmark data.
 
 **Finally, visualize everything** with the [[Plotter-parser|Plotter-Parser]]. This tool generates publication-quality plots as well as CSV and JSON files containing the parsed bandwidth-latency curves, making it easy to identify memory bottlenecks and compare system configurations.
 
@@ -75,6 +75,7 @@ These pages guide you through practical workflows for running Mess and analyzing
 
 - [[Understanding CLI arguments|Understanding-CLI-Arguments]] - Experimenting with flags, cores, and NUMA binding
 - [[Iterative debugging|Iterative-Debugging]] - Step-by-step validation workflow
+- [[Adaptive pause discovery|Adaptive-Curve-Guided-Pause-Discovery]] - Automatic curve-guided pause selection
 
 ### Benchmark Internals
 
@@ -83,6 +84,7 @@ These pages guide you through practical workflows for running Mess and analyzing
 - [[Temporal vs Non-Temporal stores|Temporal-vs-Non-Temporal-Stores]] - Non-temporal store behavior
 - [[Load-store vs Read-write|Load-Store-vs-Read-Write]] - CPU operations vs memory controller traffic
 - [[Traffic generator setup|Traffic-Generator-Setup]] - Configuring the traffic generation kernel
+- [[Instruction sampling|Instruction-Sampling]] - PEBS/SPE latency sampling from traffic-generator loads
 
 ### Development
 

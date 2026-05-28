@@ -1,4 +1,4 @@
-The traffic generator kernel is configured through `include/kernel_types.h`. These settings control how assembly code is generated for memory traffic operations.
+The traffic generator kernel is configured through `include/KernelTypes.h`. These settings control how assembly code is generated for memory traffic operations.
 
 For an explanation of what the Traffic Generator binary does, see [[Traffic Generator|Traffic-Generator]].
 
@@ -10,7 +10,7 @@ Here we explain how users can tune the kernel, since it's programmatically gener
 
 ## KernelConfigMultiSeq Parameters
 
-The `KernelConfigMultiSeq` struct in `include/kernel_types.h` controls the MultiSequential traffic generator behavior:
+The `KernelConfigMultiSeq` struct in `include/KernelTypes.h` controls the MultiSequential traffic generator behavior:
 
 ### ratio_granularity
 
@@ -38,7 +38,7 @@ The `KernelConfigMultiSeq` struct in `include/kernel_types.h` controls the Multi
 
 ### isa_mode
 
-- **Default**: `ISAMode::SVE`
+- **Default**: `ISAMode::AUTO`
 - **Purpose**: Allows the user to customize the ISA the kernel is compiled for
 - **Details**: Can be set to match the target architecture (AVX, AVX-512, SVE, NEON, etc.). See [ISA Mode Selection](#isa-mode-selection) below for available options.
 
@@ -65,7 +65,7 @@ The `KernelConfigMultiSeq` struct in `include/kernel_types.h` controls the Multi
 
 ## ISA Mode Selection
 
-ISA selection is done through the `ISAMode` enum in `include/kernel_types.h`. Users can choose the ISA mode in the kernel configuration:
+ISA selection is done through the `ISAMode` enum in `include/KernelTypes.h`. Users can choose the ISA mode in the kernel configuration:
 
 | ISA Mode | Architecture | Description                       |
 | -------- | ------------ | --------------------------------- |
@@ -74,14 +74,50 @@ ISA selection is done through the `ISAMode` enum in `include/kernel_types.h`. Us
 | `AVX2`   | x86_64       | AVX2 instruction set              |
 | `AVX`    | x86_64       | AVX instruction set               |
 | `SCALAR` | x86_64       | Non-vectorized instructions       |
-| `SVE`    | ARM64        | Scalable Vector Extension         |
-| `NEON`   | ARM64        | NEON SIMD                         |
+| `NEON_NATIVE` | ARM64   | ISA-native NEON (`ldr q` / `str q`) |
+| `NEON_PAIR`   | ARM64   | Paired NEON (`ldp q,q` / `stp q,q`) |
+| `SVE`         | ARM64   | Use current thread VL with scalable SVE ops |
+| `SVE_MAX`     | ARM64   | Request maximum thread VL at benchmark runtime |
+| `SVE128`      | ARM64   | Request 128-bit thread VL |
+| `SVE256`      | ARM64   | Request 256-bit thread VL |
+| `SVE512`      | ARM64   | Request 512-bit thread VL |
 | `RVV1_0` | RISC-V       | RISC-V Vector 1.0                 |
 | `RVV0_7` | RISC-V       | RISC-V Vector 0.7                 |
 | `VSX`    | Power        | Vector Scalar Extensions          |
 | `VMX`    | Power        | Vector Multimedia Extensions      |
 
 If the chosen ISA is not available on the system, it will fallback to a supported ISA and warn the user.
+
+On ARM, `AUTO` currently resolves to `NEON_PAIR`.
+
+For SVE-width modes, the generated assembly mnemonic family stays the same (`ld1d`, `st1d`, `stnt1d`). Width selection is done at benchmark runtime with `prctl(PR_SVE_SET_VL, ...)` on the benchmark thread.
+
+### addressing_policy
+
+- **Default**: `AddressingPolicy::AUTO`
+- **Purpose**: Controls how effective addresses are formed in the generated assembly
+- **Values**:
+  - `AUTO`
+  - `POST_INCREMENT`
+  - `INDEXED`
+
+`POST_INCREMENT` uses the current base pointer and then advances it. This is the natural streaming form for contiguous loops, and on ARM SVE the pointer motion is VL-aware through `addvl`.
+
+`INDEXED` computes an explicit base-plus-offset address for each access. This is useful for controlled comparisons where the address calculation should be separated from post-increment pointer motion.
+
+On ARM, `AUTO` resolves to `POST_INCREMENT` for the public traffic generator kernel.
+
+### store_line_policy
+
+- **Default**: `StoreLinePolicy::AUTO`
+- **Purpose**: Controls how many store instructions are emitted per logical write step
+- **Values**:
+  - `AUTO`
+  - `ISA_NATIVE`
+  - `CACHELINE_64B`
+  - `CACHELINE_NATIVE`
+
+`ISA_NATIVE` emits one ISA-native store per logical write. `CACHELINE_64B` emits enough contiguous stores to cover 64 bytes. `CACHELINE_NATIVE` emits enough contiguous stores to cover the detected cache-line size of the machine.
 
 ---
 
@@ -92,7 +128,7 @@ For detailed architecture-specific tuning guidance, including register considera
 The Architecture Support page covers:
 
 - x86-64 (AVX/AVX-512) tuning considerations
-- ARM (NEON/SVE) vector length handling
+- ARM (NEON/SVE) vector width and VL handling
 - Power (VSX/VMX) configuration
 - RISC-V (RVV) vector length (VLEN) handling
 - Platform-specific notes and recommendations
@@ -101,7 +137,7 @@ The Architecture Support page covers:
 
 ## Recompilation After Changes
 
-After modifying `kernel_generator.h`:
+After modifying the kernel-generator configuration:
 
 ```bash
 make clean

@@ -27,7 +27,7 @@ measuring/
 
 ## Raw Measurement Files (bw/ & lat/)
 
-The `bw/` and `lat/` directories contain the **raw counter values** collected directly from the hardware (via `perf` or `likwid`).
+The `bw/` and `lat/` directories contain the **raw counter values** collected directly from the hardware (via `perf`, `likwid`, or `vtune`).
 These are **NOT** the final bandwidth/latency numbers; they are the raw counts (e.g., bytes transferred, cycles incurred) for each specific run configuration.
 
 The filename format is `[type]_[ratio]_[pause].txt`.

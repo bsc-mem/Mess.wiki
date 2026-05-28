@@ -43,8 +43,8 @@ For architectures that support it, non-temporal stores can provide a closer-to-m
 | ---------------- | ---------------------- | -------------- |
 | x86-64 (AVX)     | `vmovntps`             | `vmovaps`      |
 | x86-64 (AVX-512) | `vmovntps zmm`         | `vmovaps zmm`  |
-| ARM (NEON)       | `stnp`                 | `stp`          |
-| ARM (SVE)        | `stnt1`                | `st1`          |
+| ARM (NEON)       | _not currently exposed in Mess_ | `str q` / `stp q,q` |
+| ARM (SVE)        | `stnt1d`               | `st1d`         |
 | Power (VSX)      | `stxvd2x` (with hints) | `stxvd2x`      |
 | RISC-V (RVV)     | _varies_               | `vs`           |
 
@@ -54,7 +54,7 @@ For architectures that support it, non-temporal stores can provide a closer-to-m
 
 ## Configuration in Mess
 
-Non-temporal stores can be toggled in `include/kernel_types.h`:
+Non-temporal stores can be toggled in `include/KernelTypes.h`:
 
 ```cpp
 // In KernelConfigMultiSeq
@@ -63,9 +63,11 @@ bool use_nontemporal_stores = false;  // Default: disabled (uses temporal stores
 
 To enable non-temporal stores:
 
-1. Edit `include/kernel_types.h`
+1. Edit `include/KernelTypes.h`
 2. Change `use_nontemporal_stores` to `true`
 3. Rebuild the benchmark
+
+On current ARM backends, this toggle changes the SVE store path (`st1d` to `stnt1d`). The current NEON paths do not expose a separate non-temporal store form in Mess.
 
 ---
 

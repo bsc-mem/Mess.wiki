@@ -45,9 +45,14 @@ To see what was detected:
 
 ### ARM
 
-- **NEON**: Used automatically on ARM64 systems unless configured otherwise
-- **SVE**: Available for manual selection
-- Vector length detected at runtime for SVE
+- **NEON_NATIVE**: 128-bit ISA-native NEON traffic using `ldr q` / `str q`
+- **NEON_PAIR**: paired-register NEON traffic using `ldp q,q` / `stp q,q`
+- **AUTO**: currently resolves to `NEON_PAIR`
+- **SVE**: scalable vector support with runtime VL handling
+- **SVE_MAX**: requests the maximum thread VL at benchmark runtime
+- **SVE128 / SVE256 / SVE512**: fixed-width SVE benchmark modes
+- SVE kernels use `ptrue p0.d` together with `ld1d`, `st1d`, and `stnt1d`
+- SVE sequential post-increment addressing is VL-aware through `addvl`
 
 ### Power
 

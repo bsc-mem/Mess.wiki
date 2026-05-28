@@ -1,4 +1,4 @@
-**Mess Profiler** is a convenience wrapper around performance counter tools like `perf`, `likwid`, or others that leverages the Mess benchmark's automatic counter discovery to profile application memory bandwidth.
+**Mess Profiler** is a convenience wrapper around performance counter tools like `perf`, `likwid`, `vtune`, or others that leverages the Mess benchmark's automatic counter discovery to profile application memory bandwidth.
 
 > **Note**: You don't need to use Mess Profiler as your actual profiler. It can serve as a **counter discovery tool**—run it with `--dry-run` to reveal the correct counters for your system, then use those counters with your preferred profiling tool. The convenience of Mess Profiler is that it outputs data in a format that [[Plotter-Parser]] understands for plotting application profiles on bandwidth-latency curves.
 
@@ -6,7 +6,7 @@
 
 ## Why Mess Profiler?
 
-Measuring memory bandwidth with `perf`, `likwid` or others typically requires:
+Measuring memory bandwidth with `perf`, `likwid`, `vtune`, or others typically requires:
 
 1. **Identifying the correct counters** for your specific CPU (e.g., `uncore_imc_0/cas_count_read/`)
 2. **Trial and error** to find working counter names across different vendors and generations
@@ -171,7 +171,14 @@ Mess Profiler automatically selects the best available backend:
 | **perf**       | Default on most Linux systems              | MBOX/IMC counters                |
 | **likwid**     | HBM systems, when perf lacks MBOX counters | MBOX counters via likwid-perfctr |
 | **Intel PCM**  | When preferred or others unavailable       | Memory controller counters       |
-| **VTune/PAPI** | When preferred or others unavailable       | Hardware counters                |
+| **VTune**      | When explicitly selected and in `PATH`     | VTune summary uncore counters    |
+
+### VTune Notes
+
+- Use VTune explicitly with `--backend vtune` in `mess-profiler` or `--measurer=vtune` in `mess`.
+- VTune support depends on the `vtune` binary being available in `PATH`.
+- VTune interval mode has much higher overhead than `perf` or `likwid`, because each sample launches a VTune collection.
+- VTune PID-attach mode is not supported in Mess Profiler.
 
 ---
 

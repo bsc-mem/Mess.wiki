@@ -26,7 +26,13 @@
    >
    > **HBM Systems**: On systems with High Bandwidth Memory, the versions of perf we have tested do not correctly map the CAS_COUNT events we use to the HBM registers. Instead, they map them to the MBOX counters, which report 0 when using HBM. LIKWID correctly accesses the HBM counters, which is why it is recommended for these systems. We expect this to be fixed in future perf versions.
 
-7. How is the "Memory Bandwidth" actually measured?
+7. Can I use Intel VTune as the measurer?
+
+   > Yes. You can force VTune by adding `--measurer=vtune` to `mess`, or `--backend vtune` to `mess-profiler`. The `vtune` binary must be installed and available in your `PATH`.
+   >
+   > VTune is currently an explicit backend only; it is not the default automatic choice for any architecture. It also has significantly higher interval-sampling overhead than `perf` or `likwid`, because each sample launches a VTune collection.
+
+8. How is the "Memory Bandwidth" actually measured?
 
    > We use hardware performance counters that directly track memory controller activity. The specific counters depend on your system architecture:
    >
@@ -37,5 +43,5 @@
    >
    > We do not estimate bandwidth from the code; we measure actual hardware activity at the memory controller level.
 
-8. I found a bug or have a feature request, where do I report it?
+9. I found a bug or have a feature request, where do I report it?
    > Please open an issue on our [GitHub Repository](https://github.com/bsc-mem/Mess-2.0/issues) or send us an email at [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess2.0]%20Feedback).

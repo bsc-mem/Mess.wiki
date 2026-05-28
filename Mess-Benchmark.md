@@ -55,7 +55,7 @@ Multiple CPU cores execute tight assembly loops that generate memory pressure:
 
 While traffic generators saturate bandwidth, a dedicated core runs **pointer-chase operations**:
 
-- Follows a randomized linked list through memory
+- Follows a pointer-chase linked list through memory
 - Measures access time under load
 - Provides application-representative latency values
 
@@ -155,9 +155,12 @@ After [[Installation|Installation]], run the benchmark:
 
 Results are saved to the `measuring/` directory and can be visualized using [[Plotter|Plotter-Parser]].
 
+When `--pause` is omitted, Mess uses [[Adaptive Curve-Guided Pause Discovery|Adaptive-Curve-Guided-Pause-Discovery]] to choose pause values automatically. The default `standard` tier measures up to 50 points per enabled execution mode, focusing measurements around curve transitions and knees.
+
 For detailed command reference, see:
 
 - [[Understanding CLI arguments|Understanding-CLI-Arguments]] - Experimenting with configurations
+- [[Adaptive Curve-Guided Pause Discovery|Adaptive-Curve-Guided-Pause-Discovery]] - Automatic pause selection
 - [[Iterative Debugging|Iterative-Debugging]] - Step-by-step validation
 
 ---
