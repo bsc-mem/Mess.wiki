@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://mess.bsc.es">Website</a> &nbsp;|&nbsp;
-  <a href="https://github.com/bsc-mem/Mess-2.0">GitHub</a> &nbsp;|&nbsp;
+  <a href="https://github.com/bsc-mem/Mess">GitHub</a> &nbsp;|&nbsp;
   <a href="https://arxiv.org/pdf/2405.10170">Paper</a>
 </p>
 
@@ -36,9 +36,11 @@ For a detailed explanation of the benchmark methodology, see the [Memory BSC Too
 
 ## Tools Included
 
-Mess 2.0 provides an integrated workflow for memory system characterization, from benchmarking to application profiling:
+Mess provides an integrated workflow for memory system characterization, from benchmarking to application profiling:
 
 **Start with the [[Mess benchmark|Mess-Benchmark]]** to characterize your memory system. The benchmark generates bandwidth-latency curves that reveal how your system behaves under varying load—from idle to fully saturated. These curves are immediately useful for comparing different systems, analyzing different read/write ratios, and understanding memory behavior across the full traffic intensity spectrum.
+
+**Use the [[graphical interface|Graphic-Interface]]** to install or connect an existing Mess checkout, check whether the system is ready, run full or quick measurements, and review saved results without using command-line options directly.
 
 **To overlay your applications** onto these curves, you need consistent performance counter measurements. The [[Mess profiler|Mess-Profiler]] automates this by detecting available counters and running profiling tools like `perf`, `likwid`, `vtune`, or others with the correct configuration—ensuring your application measurements align with the benchmark data.
 
@@ -65,6 +67,7 @@ Mess 2.0 provides an integrated workflow for memory system characterization, fro
 ### User Manual
 
 - [[Mess Benchmark|Mess-Benchmark]] - Running the core benchmark
+- [[Graphical interface|Graphic-Interface]] - Running Mess through the desktop application
 - [[Mess profiler|Mess-Profiler]] - Profiling application memory bandwidth
 - [[Plotter-parser|Plotter-Parser]] - Visualizing measurement results
 - [[Traffic generator|Traffic-Generator]] - The internal engine for precise memory traffic generation
@@ -125,8 +128,8 @@ If you use Mess in your research, please cite:
 
 ### Contact
 
-- **Email**: [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess2.0]%20Request)
-- **Issues**: [GitHub Issues](https://github.com/bsc-mem/Mess-2.0/issues)
+- **Email**: [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess]%20Request)
+- **Issues**: [GitHub Issues](https://github.com/bsc-mem/Mess/issues)
 
 If you need documentation on a specific aspect of the Mess Benchmark that is not currently covered in this wiki, please reach out via email. We are happy to expand the documentation based on user needs.
 

@@ -14,7 +14,7 @@ Mess automatically detects and supports the following architectures:
 | **RISC-V CPUs** | WIP | RVV 1.0       | Assembly generation, latency measurement and counter detection supported; bandwidth measurement pending (requires approximation via alternative counters) |
 | **GPUs**        | Pending   | -             | Under active development                   |
 
-> **Note:** Adding a new system should not be necessary in most cases, since Mess 2.0 automatically detects every configuration. From time to time, we encounter exotic systems that weren't accounted for. In that case, use this guide.
+> **Note:** Adding a new system should not be necessary in most cases, since Mess automatically detects every configuration. From time to time, we encounter exotic systems that weren't accounted for. In that case, use this guide.
 
 ---
 
@@ -69,7 +69,7 @@ RISC-V support is a work in progress. The following features are available:
 
 **Not yet available:**
 
-- **Bandwidth measurement**: RISC-V platforms we've tested (e.g., SiFive) do not expose uncore memory controller counters (CAS counters) via perf. Bandwidth measurement requires approximation using alternative counter sets (e.g., L1/L2 cache events), which is not yet implemented. This was available in Mess 1.0 via raw perf events and self-timed stream output.
+- **Bandwidth measurement**: RISC-V platforms we've tested (e.g., SiFive) do not expose uncore memory controller counters (CAS counters) via perf. Bandwidth measurement requires approximation using alternative counter sets (e.g., L1/L2 cache events), which is not yet implemented. This was available in original Mess 1.0 via raw perf events and self-timed stream output.
 
 ---
 
@@ -306,7 +306,7 @@ To contribute architecture support:
 4. Test on the target architecture
 5. Submit a merge request
 
-Contact [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess2.0]%20New%20Architecture%20Support) for guidance.
+Contact [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess]%20New%20Architecture%20Support) for guidance.
 
 ---
 

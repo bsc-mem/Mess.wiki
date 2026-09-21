@@ -31,6 +31,23 @@ The Traffic Generator produces tight assembly loops that perform:
 2. **Configurable ratios** - Mix of load and store instructions based on the requested ratio
 3. **NOP bubbles** - Sequences of NOP instructions inserted between memory operations to reduce bandwidth
 
+### Array Size Calibration
+
+Mess calibrates the traffic-generator working-set size during `generate_code`, before the final binary is installed.
+
+#### Why it matters
+
+The array must be large enough to stay out of LLC so generated traffic hits DRAM. Too small and bandwidth looks artificially low (cache hits), too large wastes memory and slows setup without improving saturation quality.
+
+#### How calibration works
+
+1. **Build a capacity binary** sized for the largest candidate that still fits in available memory.
+2. **Probe candidate sizes**: typically **4×, 5×, 6×, 8×, and 12× LLC**, plus **20×** when larger, and **128×** when LLC is ≤ 16 MB. Each probe runs a single-worker (`-w 1`), all-reads (`-r 100`), pause-0 kernel and records self-reported bandwidth.
+3. **Select a plateau**: Mess looks for sustained near-peak DRAM bandwidth across successive sizes.
+4. **Recompile** the final traffic-generator binary with the selected size baked in as `TrafficGen_ARRAY_SIZE`.
+
+If probing fails, Mess falls back to **4× LLC** (or **128× LLC** on small-LLC embedded systems).
+
 ### Pause Mechanism
 
 The "pause" value controls bandwidth saturation by inserting NOP instructions (bubbles) between memory operations:

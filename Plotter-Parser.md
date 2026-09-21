@@ -1,4 +1,4 @@
-The Mess 2.0 plotting utilities are Python scripts located in the `utils/` directory.
+The Mess plotting utilities are Python scripts located in the `utils/` directory.
 
 **Key Features:**
 

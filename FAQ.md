@@ -2,19 +2,26 @@
 
    > Mess currently supports x86-64 (Intel/AMD), ARM64 (AArch64), PowerPC (ppc64le), and RISC-V (rv64gcv). See [[Architecture Support|Architecture-Support]] for full details.
    >
-   > **GPU Support**: Mess 2.0 is actively being ported to GPUs. For now, GPU support is available via the **Mess 1.0** codebase in our [GPU Repository](https://github.com/bsc-mem/Mess-benchmark/tree/main/GPU).
+   > **GPU Support**: Mess is actively being ported to GPUs. For now, GPU support is available via the original **Mess** codebase in our [GPU Repository](https://github.com/bsc-mem/Mess-benchmark/tree/main/GPU).
 
 2. Does Mess support running on Windows or macOS?
 
-   > Mess is designed for Linux environments due to its reliance on hardware performance counters (`perf`) and specific memory allocation APIs. macOS support is limited to compilation for development but cannot run the actual benchmark. Windows is not supported.
+   > Yes! Mess supports Linux, macOS, and Windows.
+   > - **Linux:** Fully supported, including all benchmark and profiling features.
+   > - **macOS:** Supported, using native Apple facilities for measurement on Apple Silicon. Some options like memory-node binding are unavailable, but core benchmarking is supported.
+   > - **Windows:** Supported via a native CMake build. Performance profiling requires administrator privileges and may need additional tools (AMD uProf, Intel VTune, or Intel PCM) depending on your processor. Some options like memory-node binding are unavailable, but core benchmarking is supported.
+   >
+   > See the Installation guide for details on platform-specific features and requirements.
 
 3. Why do I get a "Permission denied" error when running?
 
-   > This usually happens because the system locks access to hardware performance counters for security. You can temporarily allow access by running `echo 0 | sudo tee /proc/sys/kernel/perf_event_paranoid` or permanently by adding `kernel.perf_event_paranoid = 0` to `/etc/sysctl.conf`.
+   > This usually happens because the system locks access to hardware performance counters for security. You can temporarily allow access by running `echo 0 | sudo tee /proc/sys/kernel/perf_event_paranoid` or permanently by adding `kernel.perf_event_paranoid = 0` to `/etc/sysctl.conf` on Linux.
 
 4. Can I run Mess without root privileges?
 
-   > Yes, as long as `perf_event_paranoid` is set to allow user access (<= 2), you do not need root. However, changing system-wide settings like CPU frequency scaling or dropping caches will still require sudo.
+   > On Linux, you do not need root as long as `perf_event_paranoid` allows user access (<= 2). Changing system-wide settings like CPU frequency scaling or dropping caches still requires sudo.
+   > On macOS, Mess accesses IOReport without root privileges.
+   > On Windows, you need to run Mess as an administrator.
 
 5. What does the "Profiling" mode do?
 
@@ -30,7 +37,7 @@
 
    > Yes. You can force VTune by adding `--measurer=vtune` to `mess`, or `--backend vtune` to `mess-profiler`. The `vtune` binary must be installed and available in your `PATH`.
    >
-   > VTune is currently an explicit backend only; it is not the default automatic choice for any architecture. It also has significantly higher interval-sampling overhead than `perf` or `likwid`, because each sample launches a VTune collection.
+   > VTune has significantly higher interval-sampling overhead than `perf` or `likwid`, because each sample launches a VTune collection.
 
 8. How is the "Memory Bandwidth" actually measured?
 
@@ -40,8 +47,9 @@
    > - **UPI/QPI FLITS**: For cross-socket bandwidth when accessing remote memory, we use UPI FLITS TXL/RXL counters to track inter-socket traffic
    > - **Platform-specific counters**: On systems like NVIDIA Grace, we use the platform-specific counters documented by the vendor (e.g., `cmem_rd_data`, `cmem_wr_total_bytes`)
    > - **DRAM request counters**: On some AMD platforms that don't differentiate reads from writes, we use available DRAM request counters to measure total bandwidth
+   > - **Apple Memory Controller (AMC) counters**: On Apple Silicon devices, we rely on AMC counters to measure memory traffic. The framework that measures these counters is IOReport.
    >
    > We do not estimate bandwidth from the code; we measure actual hardware activity at the memory controller level.
 
 9. I found a bug or have a feature request, where do I report it?
-   > Please open an issue on our [GitHub Repository](https://github.com/bsc-mem/Mess-2.0/issues) or send us an email at [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess2.0]%20Feedback).
+   > Please open an issue on our [GitHub Repository](https://github.com/bsc-mem/Mess/issues) or send us an email at [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess]%20Feedback).

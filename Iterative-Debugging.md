@@ -359,7 +359,7 @@ If you've followed this guide and still have issues:
    - Output of `uname -a`
    - Output of `gcc --version`
 
-3. **Contact**: [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess2.0]%20Debug%20Help)
+3. **Contact**: [mess@bsc.es](mailto:mess@bsc.es?subject=[Mess]%20Debug%20Help)
 
 ---
 

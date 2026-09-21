@@ -11,6 +11,7 @@
 ### Tools
 
 - [[Mess Benchmark|Mess-Benchmark]]
+- [[Graphical interface|Graphic-Interface]]
 - [[Mess profiler (Application)|Mess-Profiler]]
 - [[Plotter-parser|Plotter-Parser]]
 - [[Traffic generator|Traffic-Generator]]
@@ -37,4 +38,4 @@
 
 ---
 
-[mess.bsc.es](https://mess.bsc.es) | [GitHub](https://github.com/bsc-mem/Mess-2.0)
+[mess.bsc.es](https://mess.bsc.es) | [GitHub](https://github.com/bsc-mem/Mess)
