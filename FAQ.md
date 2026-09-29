@@ -23,9 +23,9 @@
    > On macOS, Mess accesses IOReport without root privileges.
    > On Windows, you need to run Mess as an administrator.
 
-5. What does the "Profiling" mode do?
+5. Are measurement files saved by default?
 
-   > Running with `--profile` generates CSV files in the `measuring/` folder containing detailed bandwidth and latency measurements for every test point. This is required if you want to plot the bandwidth-latency curves later. The default "plain" run only outputs a summary to the console.
+   > Yes. CPU and GPU runs save raw bandwidth and latency measurements under `measuring/` (or `--folder=DIR`) by default, so they can be plotted later. Use `--no-profile` to discard the temporary measurement files after the run. The benchmark and hardware-counter measurements still run normally.
 
 6. Can I use LIKWID instead of perf?
 

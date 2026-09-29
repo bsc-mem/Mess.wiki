@@ -10,7 +10,7 @@ Before starting a full benchmark run, we strongly recommend performing a "sanity
 Run a single repetition with maximum verbosity, targeting peak bandwidth (0 pause) for reads (100% ratio):
 
 ```bash
-./build/bin/mess --profile --ratio=100 --pause=0 --verbose=3 --repetitions=1
+./build/bin/mess --ratio=100 --pause=0 --verbose=3 --repetitions=1
 ```
 
 Check the output for:
@@ -22,7 +22,7 @@ Check the output for:
 Test the opposite end of the spectrum (100% writes):
 
 ```bash
-./build/bin/mess --profile --ratio=0 --pause=0 --verbose=3 --repetitions=1
+./build/bin/mess --ratio=0 --pause=0 --verbose=3 --repetitions=1
 ```
 
 If both runs complete successfully and show expected bandwidth levels, proceed with the iterative refinement workflow below.
@@ -70,7 +70,7 @@ This means you can safely:
 Start with a standard run to capture the full bandwidth-latency curves:
 
 ```bash
-./build/bin/mess --profile
+./build/bin/mess
 ```
 
 This produces a detailed set of points covering the entire saturation range.
@@ -102,7 +102,7 @@ Identify the bandwidth range or pause values where you need more resolution. The
 
 ```bash
 # If the interesting region is around pause 100-500
-./build/bin/mess --ratio=100 --pause=100,150,200,250,300,350,400,450,500 --profile
+./build/bin/mess --ratio=100 --pause=100,150,200,250,300,350,400,450,500
 ```
 
 The new points are added to your existing data.
@@ -123,7 +123,7 @@ Continue adding points until you have sufficient detail:
 
 ```bash
 # Even finer resolution in a specific region
-./build/bin/mess --ratio=100 --pause=200,210,220,230,240,250 --profile
+./build/bin/mess --ratio=100 --pause=200,210,220,230,240,250
 ```
 
 ---
@@ -132,15 +132,15 @@ Continue adding points until you have sufficient detail:
 
 ```bash
 # 1. Initial run
-./build/bin/mess --ratio=100 --profile
+./build/bin/mess --ratio=100
 python3 utils/plotter.py measuring/multisequential
 
 # 2. Notice interesting behavior around pause 50-200, add detail
-./build/bin/mess --ratio=100 --pause=50,75,100,125,150,175,200 --profile
+./build/bin/mess --ratio=100 --pause=50,75,100,125,150,175,200
 python3 utils/plotter.py measuring/multisequential
 
 # 3. Saturation region needs more points (high pause values)
-./build/bin/mess --ratio=100 --pause=5000,7500,10000,15000,20000 --profile
+./build/bin/mess --ratio=100 --pause=5000,7500,10000,15000,20000
 python3 utils/plotter.py measuring/multisequential
 
 # 4. Final high-resolution bandwidth-latency curve with all accumulated data
@@ -170,7 +170,7 @@ Check for:
 Test a single point at maximum verbosity:
 
 ```bash
-./build/bin/mess --profile --ratio=100 --pause=0 --verbose=3
+./build/bin/mess --ratio=100 --pause=0 --verbose=3
 ```
 
 **Expected:**
@@ -213,10 +213,10 @@ Test a single point at maximum verbosity:
 ./build/bin/mess --ratio=100 --pause=0,100,1000,10000 --verbose=2
 
 # Full run, single ratio
-./build/bin/mess --ratio=100 --profile --verbose=2
+./build/bin/mess --ratio=100 --verbose=2
 
 # Full run, all ratios (standard)
-./build/bin/mess --profile --verbose=1
+./build/bin/mess --verbose=1
 ```
 
 ### Step 5: Add Extra Performance Context (Optional)
@@ -225,13 +225,13 @@ Use `--add-counters` to capture additional performance counters during your debu
 
 ```bash
 # Monitor cache behavior while debugging
-./build/bin/mess --profile --add-counters=cache-misses,cache-references
+./build/bin/mess --add-counters=cache-misses,cache-references
 
 # Track instructions and cycles
-./build/bin/mess --profile --add-counters=instructions,cycles
+./build/bin/mess --add-counters=instructions,cycles
 
 # Combine with targeted pause values
-./build/bin/mess --ratio=100 --pause=0,100,1000 --add-counters=cycles,instructions,cache-misses --profile
+./build/bin/mess --ratio=100 --pause=0,100,1000 --add-counters=cycles,instructions,cache-misses
 ```
 
 These counters are recorded alongside bandwidth/latency data in the output files, helping you correlate memory performance with CPU activity. Check available counters with `perf list`.
@@ -280,7 +280,7 @@ These counters are recorded alongside bandwidth/latency data in the output files
 
 3. **Insufficient repetitions**
    ```bash
-   ./build/bin/mess --repetitions=10 --profile
+   ./build/bin/mess --repetitions=10
    ```
 
 ### Flat Bandwidth-Latency Curve (No Bandwidth Variation)
@@ -304,12 +304,12 @@ These counters are recorded alongside bandwidth/latency data in the output files
 1. **NUMA effects** - Memory accessed from remote node
 
    ```bash
-   ./build/bin/mess --bind=0 --cores=0-7 --profile
+   ./build/bin/mess --bind=0 --cores=0-7
    ```
 
 2. **Measurement noise** - Increase repetitions
    ```bash
-   ./build/bin/mess --repetitions=10 --profile
+   ./build/bin/mess --repetitions=10
    ```
 
 ---
@@ -320,7 +320,7 @@ These counters are recorded alongside bandwidth/latency data in the output files
 | ---------------- | ------------------------------------------ | ------------------------------- |
 | System detection | `mess --dry-run -v2`                       | Correct arch, cores, NUMA       |
 | perf access      | `perf stat ls`                             | No permission errors            |
-| Single point     | `mess --profile --ratio=100 --pause=0 -v3` | Non-zero BW, ~100ns latency     |
+| Single point     | `mess --ratio=100 --pause=0 -v3` | Non-zero BW, ~100ns latency     |
 | Ratio variation  | Compare ratio=100 vs ratio=0               | Different BW values             |
 | Pause variation  | Compare pause=0 vs pause=10000             | BW decreases, latency increases |
 
@@ -337,7 +337,7 @@ These counters are recorded alongside bandwidth/latency data in the output files
 For debugging, always use `--verbose=3`:
 
 ```bash
-./build/bin/mess --profile --ratio=100 --pause=0 --verbose=3 2>&1 | tee debug.log
+./build/bin/mess --ratio=100 --pause=0 --verbose=3 2>&1 | tee debug.log
 ```
 
 ---
@@ -350,7 +350,7 @@ If you've followed this guide and still have issues:
 
    ```bash
    ./build/bin/mess --dry-run --verbose=3 2>&1 > system_info.txt
-   ./build/bin/mess --profile --ratio=100 --pause=0 --verbose=3 2>&1 > debug.log
+   ./build/bin/mess --ratio=100 --pause=0 --verbose=3 2>&1 > debug.log
    ```
 
 2. **Include in your report**:

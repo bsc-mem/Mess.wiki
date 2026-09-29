@@ -160,7 +160,7 @@ This is handled by the `InstructionSamplerFactory` with a `SamplerBackend::AUTO`
 Enable instruction sampling with the `--inst-lat` flag:
 
 ```bash
-./build/bin/mess --profile --inst-lat
+./build/bin/mess --inst-lat
 ```
 
 This replaces pointer-chase latency measurement with hardware instruction sampling. All other Mess options (ratios, pauses, output, etc.) work as usual.
@@ -168,8 +168,8 @@ This replaces pointer-chase latency measurement with hardware instruction sampli
 Instruction sampling can also be combined with adaptive pause discovery:
 
 ```bash
-./build/bin/mess --profile --inst-lat --tier=standard
-./build/bin/mess --profile --inst-lat --ratio=100 --point-count=75
+./build/bin/mess --inst-lat --tier=standard
+./build/bin/mess --inst-lat --ratio=100 --point-count=75
 ```
 
 ---

@@ -144,7 +144,7 @@ A key use case is capturing your application's memory bandwidth over time, then 
 1. **Run Mess benchmark** to generate bandwidth-latency curves:
 
    ```bash
-   ./build/bin/mess --profile
+   ./build/bin/mess
    ```
 
 2. **Profile your application**:

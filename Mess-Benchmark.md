@@ -148,8 +148,8 @@ Typical latency values across the bandwidth-latency curve:
 After [[Installation|Installation]], run the benchmark:
 
 ```bash
-# Basic run with profiling output
-./build/bin/mess --profile
+# Basic run (measurement files are saved by default)
+./build/bin/mess
 
 ```
 

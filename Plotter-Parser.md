@@ -191,8 +191,8 @@ python3 parse_runtimes.py <log_file_or_directory>
 Complete workflow from benchmark to visualization:
 
 ```bash
-# 1. Run benchmark with profiling enabled
-./build/bin/mess --profile
+# 1. Run benchmark (measurement files are saved by default)
+./build/bin/mess
 
 # 2. Generate bandwidth-latency curves plot
 cd utils/

@@ -10,19 +10,19 @@ The goal is to spend measurements where the bandwidth-latency curve is changing,
 
 ```bash
 # Default adaptive run: standard tier, 50 points per enabled mode
-./build/bin/mess --profile --ratio=100
+./build/bin/mess --ratio=100
 
 # Fast exploratory run
-./build/bin/mess --profile --ratio=100 --tier=lite
+./build/bin/mess --ratio=100 --tier=lite
 
 # High-resolution run
-./build/bin/mess --profile --ratio=100 --tier=detailed
+./build/bin/mess --ratio=100 --tier=detailed
 
 # Custom adaptive point budget
-./build/bin/mess --profile --ratio=100 --point-count=75
+./build/bin/mess --ratio=100 --point-count=75
 
 # Manual pause list: disables adaptive discovery
-./build/bin/mess --profile --ratio=100 --pause=0,10,100,1000,10000
+./build/bin/mess --ratio=100 --pause=0,10,100,1000,10000
 ```
 
 Adaptive discovery is performed independently for each enabled execution mode. In the public benchmark flow, the discovered pause set is used for the MultiSequential curve.

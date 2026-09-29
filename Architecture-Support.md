@@ -208,7 +208,7 @@ make clean && make
 ./build/bin/mess --dry-run --verbose=3
 
 # Test single point
-./build/bin/mess --profile --ratio=100 --pause=0 --verbose=3
+./build/bin/mess --ratio=100 --pause=0 --verbose=3
 ```
 
 ---
@@ -273,7 +273,7 @@ Check that:
 ### Single-Point Test
 
 ```bash
-./build/bin/mess --profile --ratio=100 --pause=0 --verbose=3
+./build/bin/mess --ratio=100 --pause=0 --verbose=3
 ```
 
 Verify:
@@ -285,7 +285,7 @@ Verify:
 ### Full Validation
 
 ```bash
-./build/bin/mess --profile
+./build/bin/mess
 ```
 
 Check that:
